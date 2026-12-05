@@ -83,7 +83,25 @@ ln -s "$PWD/mise/config.toml" ~/.config/mise/config.toml
 ~/.local/bin/mise install
 ```
 
-### 4. 🐍 Python tools (via uv)
+### 4. 🐳 Docker (via colima)
+
+No Docker Desktop here 🙅: [colima](https://github.com/abiosoft/colima) runs the Docker engine in a lightweight [lima](https://lima-vm.io/) VM. All the pieces are already installed by the steps above:
+
+- 🧰 `colima` comes from mise (`mise/config.toml`)
+- 📦 `lima`, the `docker` CLI and `docker-compose-plugin` come from MacPorts (`macports/ports.txt`)
+
+```sh
+# 🚀 Create and start the VM (also switches the docker context to "colima")
+colima start
+
+# ✅ Check it works
+docker run --rm hello-world
+docker compose version
+```
+
+The VM doesn't start on login, so run `colima start` after a reboot (and `colima stop` to free up the RAM 🧠).
+
+### 5. 🐍 Python tools (via uv)
 
 ```sh
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -92,7 +110,7 @@ uv tool install ty
 uv tool install pre-commit
 ```
 
-### 5. ✏️ Vim
+### 6. ✏️ Vim
 
 ```sh
 # 🔌 vim-plug
@@ -109,7 +127,7 @@ ln -s "$PWD/vim/colors/zed_dark.vim" ~/.vim/colors/zed_dark.vim
 vim +PlugInstall +qall
 ```
 
-### 6. ⚡ Zed
+### 7. ⚡ Zed
 
 Install [Zed](https://zed.dev/download), then:
 
@@ -118,7 +136,7 @@ mkdir -p ~/.config/zed
 ln -s "$PWD/zed/settings.json" ~/.config/zed/settings.json
 ```
 
-### 7. 🔄 Reload
+### 8. 🔄 Reload
 
 Open a new terminal (or run `reload` 😉) and you're home. 🏠
 
