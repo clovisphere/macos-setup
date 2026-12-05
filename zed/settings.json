@@ -1,0 +1,70 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "file_scan_exclusions": ["**/.elixir_ls", "**/.ruby-lsp"],
+  "languages": {
+    "Ruby": {
+      "language_servers": ["ruby-lsp", "rubocop"]
+    },
+    "Python": {
+      "language_servers": ["ty", "ruff"],
+      "formatter": {
+        "language_server": {
+          "name": "ruff"
+        }
+      }
+    }
+  },
+  "lsp": {
+    "ruby-lsp": {
+      "initialization_options": {
+        "enabledFeatures": {
+          "diagnostics": false,
+        }
+      }
+    },
+    "ruff": {
+      "initialization_options": {
+        "settings": {
+          "lineLength": 120,
+          "lint": {
+            "extendSelect": ["E", "F", "UP", "B", "SIM", "I"]
+          }
+        }
+      }
+    }
+  },
+  "session": {
+    "trust_all_worktrees": true
+  },
+  "base_keymap": "Zed",
+  "agent_servers": {
+    "github-copilot-cli": {
+      "type": "registry"
+    },
+    "codex-acp": {
+      "type": "registry"
+    },
+    "claude-acp": {
+      "type": "registry"
+    }
+  },
+  "icon_theme": {
+    "mode": "dark",
+    "light": "VSCode Icons for Zed (Light)",
+    "dark": "Material Icon Theme"
+  },
+  "ui_font_size": 15,
+  "buffer_font_size": 10,
+  "theme": {
+    "mode": "dark",
+    "light": "One Light",
+    "dark": "One Dark",
+  },
+}

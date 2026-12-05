@@ -1,0 +1,195 @@
+" Maintained by Clovis Mugaruka <clovis.mugaruka@gmail.com>
+
+" --- Plugins ---------------------------------------------------------------
+
+call plug#begin()
+
+Plug 'tpope/vim-sensible'                   " sensible defaults
+Plug 'preservim/nerdtree'                   " file tree explorer
+Plug 'vim-airline/vim-airline'              " better status line
+Plug 'tpope/vim-repeat'                     " make . repeat plugin actions
+Plug 'jiangmiao/auto-pairs'                 " auto-close brackets and quotes
+Plug 'vim-ruby/vim-ruby'                    " newer Ruby syntax and indentation
+Plug 'elixir-editors/vim-elixir'            " Elixir, EEx, HEEx syntax (Erlang and Gleam are built in)
+Plug 'tpope/vim-fugitive'                   " Git inside Vim
+Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }   " fuzzy finder (downloads its own binary)
+Plug 'junegunn/fzf.vim'                     " fzf commands for Vim (:Files, :Rg, ...)
+
+Plug 'dense-analysis/ale'                   " async linting (RuboCop, ESLint, ...)
+Plug 'tpope/vim-surround'                   " change surrounding quotes and brackets
+Plug 'tpope/vim-commentary'                 " gcc / gc to comment
+Plug 'airblade/vim-gitgutter'               " changed lines in the sign column
+
+" Lisps (Clojure, Racket, Scheme)
+Plug 'guns/vim-sexp'                        " s-expression text objects and motions
+Plug 'tpope/vim-sexp-mappings-for-regular-people'
+Plug 'junegunn/rainbow_parentheses.vim'     " colour parens by depth
+Plug 'jpalardy/vim-slime'                   " send forms to a REPL
+Plug 'tpope/vim-fireplace'                  " Clojure nREPL client
+Plug 'wlangstroth/vim-racket'               " Racket syntax and indentation
+
+call plug#end()
+
+" --- Appearance ------------------------------------------------------------
+
+syntax on
+filetype plugin indent on
+
+" Terminal.app has no 24-bit colour; only enable it where it is supported
+if has('termguicolors') && $COLORTERM =~# 'truecolor\|24bit'
+  set termguicolors
+endif
+
+set number relativenumber       " hybrid: absolute on the cursor line, relative elsewhere
+set cursorline                  " highlight current line
+set laststatus=2                " always show the status line
+set showcmd                     " show partial commands in the bottom bar
+set showmatch                   " flash the matching bracket
+set scrolloff=5                 " keep context around the cursor
+set nowrap                      " don't wrap lines
+set fillchars+=vert:\           " no bar character between splits
+
+" --- Editing ---------------------------------------------------------------
+
+set backspace=indent,eol,start  " backspace over everything in insert mode
+set mouse=a                     " use the mouse
+set hidden                      " switch buffers without saving
+set splitright splitbelow       " open splits where you'd expect
+set clipboard=unnamed           " share the system clipboard (macOS)
+
+" Indentation: 4 spaces by default, typed with the Tab key
+set expandtab smarttab
+set tabstop=4 softtabstop=4 shiftwidth=4
+
+augroup filetype_indent
+  autocmd!
+  autocmd FileType ruby,scala,yaml,json,javascript,typescript,html,css
+        \ setlocal tabstop=2 softtabstop=2 shiftwidth=2
+  autocmd FileType make setlocal noexpandtab
+augroup END
+
+set wildmenu                    " completion menu for : commands
+set updatetime=300              " faster gitgutter and ALE updates
+set autoread                    " reload files changed outside Vim
+
+augroup quality_of_life
+  autocmd!
+  " Pick up changes made outside Vim (Terminal.app sends no focus events)
+  autocmd BufEnter,CursorHold,CursorHoldI * if mode() !~# '[cR!]' | silent! checktime | endif
+  " Reopen a file at the last cursor position
+  autocmd BufReadPost * if line("'\"") >= 1 && line("'\"") <= line('$') | execute "normal! g`\"" | endif
+augroup END
+
+" --- BEAM ------------------------------------------------------------------
+
+augroup beam_syntax
+  autocmd!
+  " No heex syntax file exists; vim-elixir's eelixir one covers HEEx
+  autocmd FileType heex setlocal syntax=eelixir
+augroup END
+
+" --- Linting ---------------------------------------------------------------
+
+let g:ale_sign_column_always = 1    " no text jumping when the first error appears
+let g:ale_fix_on_save = 0           " lint only; fix on demand with :ALEFix
+
+" BEAM: no linting for now. Empty lists also stop ALE's defaults
+let g:ale_linters = {'elixir': [], 'erlang': [], 'gleam': []}
+
+" ALE's mix_format runs outside the project and so ignores .formatter.exs
+function! MixFormatInProject(buffer) abort
+  return {
+        \ 'cwd': ale#handlers#elixir#FindMixProjectRoot(a:buffer),
+        \ 'command': 'mix format --stdin-filename '
+        \   . ale#Escape(expand('#' . a:buffer . ':p')) . ' -',
+        \ }
+endfunction
+
+" Formatters; erlfmt must be installed separately
+let g:ale_fixers = {
+      \ 'elixir': [function('MixFormatInProject')],
+      \ 'erlang': ['erlfmt'],
+      \ 'gleam':  ['gleam_format'],
+      \ }
+
+" --- Searching -------------------------------------------------------------
+
+set incsearch                   " search as you type
+set hlsearch                    " highlight matches
+set ignorecase                  " ignore case when searching...
+set smartcase                   " ...unless the pattern has capitals
+
+" --- Files -----------------------------------------------------------------
+
+set noswapfile
+set undofile                    " keep undo history across sessions
+if !isdirectory($HOME . '/.vim/undo')
+  call mkdir($HOME . '/.vim/undo', 'p', 0700)
+endif
+set undodir=~/.vim/undo//
+
+" Strip trailing whitespace on save
+augroup trim_whitespace
+  autocmd!
+  autocmd BufWritePre * if &filetype !=# 'markdown' | %s/\s\+$//e | endif
+augroup END
+
+" --- Lisps -----------------------------------------------------------------
+
+" Send code to a REPL running in a Vim terminal split (no tmux needed)
+let g:slime_target = 'vimterminal'
+
+augroup lisp
+  autocmd!
+  autocmd FileType clojure,scheme,racket,lisp RainbowParentheses
+  autocmd FileType clojure,scheme,racket,lisp setlocal lisp
+augroup END
+
+" --- NERDTree --------------------------------------------------------------
+
+augroup nerdtree
+  autocmd!
+  " Open on startup, keep the cursor in the file window
+  autocmd VimEnter * NERDTree | wincmd p
+  " Quit Vim when NERDTree is the only window left
+  autocmd BufEnter * if winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | quit | endif
+augroup END
+
+" --- Mappings --------------------------------------------------------------
+
+let mapleader = ' '
+
+nnoremap <leader>n :NERDTreeToggle<CR>
+nnoremap <leader>f :NERDTreeFind<CR>
+nnoremap <leader>p :Files<CR>
+nnoremap <leader>b :Buffers<CR>
+nnoremap <leader>/ :Rg<space>
+
+nnoremap <leader>= :ALEFix<CR>
+
+nnoremap <leader>w :write<CR>
+nnoremap <leader>q :quit<CR>
+
+" Move between splits with Ctrl-h/j/k/l
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+
+" Y yanks to the end of the line, like D and C
+nnoremap Y y$
+nnoremap <leader><space> :nohlsearch<CR>
+
+
+" --- Zed-inspired appearance overrides ---
+" Preserve the original setup above; apply the visual changes last.
+colorscheme zed_dark
+set signcolumn=yes
+set noshowmode
+" Keep airline installed, with a quieter built-in status line.
+let g:airline_disable_statusline = 1
+let g:airline_disable_tabline = 1
+set statusline=%<\ %f\ %h%m%r%=%y\ \ %l:%c\ \ %p%%
+let g:NERDTreeWinSize = 28
+let g:NERDTreeMinimalUI = 1
+let g:NERDTreeDirArrows = 1

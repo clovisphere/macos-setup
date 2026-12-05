@@ -1,0 +1,53 @@
+# 🏠 Oh My Zsh lives here
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME="jovial" # 🎨 looking sharp
+
+# 🔌 Plugins. Keep zsh-syntax-highlighting LAST or it throws a tantrum 😤
+plugins=(
+  zsh-history-enquirer
+
+
+  git
+  zoxide
+  urltools
+  bgnotify
+  zsh-autosuggestions
+  jovial
+  zsh-syntax-highlighting
+)
+
+source $ZSH/oh-my-zsh.sh
+
+# 🛤️ PATH: my own binaries get first dibs
+export PATH="$HOME/.local/bin:$PATH"
+
+# Remember my history, iex 😊
+# export ERL_AFLAGS="-kernel shell_history enabled"
+
+# ✏️ Editor: vim, because quitting it is a lifestyle 😅
+export EDITOR='vim'
+
+# 📜 History: a very long memory 🐘, shared across every terminal
+HISTSIZE=50000
+SAVEHIST=50000
+setopt HIST_IGNORE_ALL_DUPS # 👯 no clones: a repeated command keeps only its latest copy
+setopt HIST_REDUCE_BLANKS   # ✂️ trim extra spaces before saving
+setopt HIST_IGNORE_SPACE    # 🤫 start a command with a space and it never hits history
+setopt SHARE_HISTORY        # 🔗 every open terminal sees the same history, live
+
+# 🧰 mise: the one tool to rule all runtimes (Node, Ruby, Go, ...) 💍
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
+fi
+
+# ⚡ Aliases: fewer keystrokes, more coffee ☕
+alias reload='source ~/.zshrc' # 🔄 fresh shell, no restart
+
+# 🐳 Docker: stop it, remove it, sweep up the mess (prune asks before it deletes 🙏)
+alias dkst='docker stop $(docker ps -q)'      # 🛑 stop every running container
+alias dkrm='docker rm $(docker ps -aq)'       # 🗑️ remove every container, no questions asked 😬
+alias dkpr='docker system prune --volumes'    # 🧹 containers, networks, images and volumes
+
+# 🖥️ Terminal UIs: because clicking is overrated
+alias lzd='lazydocker' # 🐋
+alias lzg='lazygit'    # 🌿
