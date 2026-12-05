@@ -59,17 +59,16 @@ sudo port install $(cat macports/ports.txt)
 # Oh My Zsh
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 
-# 🎨 jovial theme (its installer also adds the jovial and zsh-history-enquirer plugins)
+# 🎨 jovial theme. Its installer also brings every custom plugin:
+#    jovial, zsh-history-enquirer, 💡 zsh-autosuggestions and 🌈 zsh-syntax-highlighting
 curl -sSL https://github.com/zthxxx/jovial/raw/master/installer.sh | sudo -E bash -s ${USER:=$(id -un)}
 
-# 💡 Autosuggestions and 🌈 syntax highlighting
-git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
-git clone https://github.com/zsh-users/zsh-syntax-highlighting ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
-
-# 🔗 Link the config (backs up any existing one first)
+# 🔗 Link the config (backs up any existing one first). Do this AFTER the jovial installer!
 [ -f ~/.zshrc ] && mv ~/.zshrc ~/.zshrc.bak
 ln -s "$PWD/zsh/zshrc" ~/.zshrc
 ```
+
+> ⚠️ The jovial installer rewrites `~/.zshrc`. Once it's linked, that means rewriting `zsh/zshrc` in this repo, so if you ever re-run it, check `git diff` afterwards.
 
 ### 3. 🧰 mise (runtimes)
 
