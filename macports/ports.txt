@@ -9,6 +9,7 @@ coreutils
 curl
 docker
 docker-compose-plugin
+docker-credential-helper-osxkeychain
 eza
 fd
 findutils

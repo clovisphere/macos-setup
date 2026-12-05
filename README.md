@@ -88,7 +88,7 @@ ln -s "$PWD/mise/config.toml" ~/.config/mise/config.toml
 No Docker Desktop here 🙅: [colima](https://github.com/abiosoft/colima) runs the Docker engine in a lightweight [lima](https://lima-vm.io/) VM. All the pieces are already installed by the steps above:
 
 - 🧰 `colima` comes from mise (`mise/config.toml`)
-- 📦 `lima`, the `docker` CLI and `docker-compose-plugin` come from MacPorts (`macports/ports.txt`)
+- 📦 `lima`, the `docker` CLI, `docker-compose-plugin` and the Keychain credential helper come from MacPorts (`macports/ports.txt`)
 
 ```sh
 # 🚀 Create and start the VM (also switches the docker context to "colima")
@@ -100,6 +100,20 @@ docker compose version
 ```
 
 The VM doesn't start on login, so run `colima start` after a reboot (and `colima stop` to free up the RAM 🧠).
+
+#### 🔐 Docker Hub login (kept in the Keychain)
+
+Tell Docker to store credentials in the macOS Keychain instead of in plain text, then sign in:
+
+```sh
+mkdir -p ~/.docker
+echo '{ "credsStore": "osxkeychain" }' > ~/.docker/config.json
+
+# 🌐 No username: opens the browser, pick "Continue with GitHub"
+docker login
+```
+
+`docker-credential-osxkeychain list` should now show `https://index.docker.io/v1/`. 🎉
 
 ### 5. 🐍 Python tools (via uv)
 
