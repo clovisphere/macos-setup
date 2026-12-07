@@ -21,7 +21,6 @@ racket = "latest"
 ruby = { version = "latest", postinstall = "gem update --system && gem update && gem uninstall io-wait -aIx && gem cleanup" }
 rust = { version = "latest", postinstall = "rustup default \"$MISE_TOOL_VERSION\"" }
 scala = "latest"
-swift = "latest"
 zig = "latest"
 
 [env]
