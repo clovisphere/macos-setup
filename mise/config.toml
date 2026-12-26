@@ -25,3 +25,6 @@ zig = "latest"
 
 [env]
 GOPATH = "{{env.HOME}}/Code/sdk/go"
+# vfox-php only finds libs under $HOMEBREW_PREFIX; point it at MacPorts instead
+PKG_CONFIG_PATH = "/opt/local/lib/pkgconfig:/opt/local/share/pkgconfig"
+PHP_EXTRA_CONFIGURE_OPTIONS = "--with-iconv=/opt/local --with-jpeg --with-freetype --with-webp --with-openssl --with-zip --with-bz2=/opt/local --with-gettext=/opt/local --with-gmp=/opt/local --with-readline=/opt/local --with-sodium=/opt/local"
