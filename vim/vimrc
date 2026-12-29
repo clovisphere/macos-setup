@@ -11,6 +11,7 @@ Plug 'tpope/vim-repeat'                     " make . repeat plugin actions
 Plug 'jiangmiao/auto-pairs'                 " auto-close brackets and quotes
 Plug 'vim-ruby/vim-ruby'                    " newer Ruby syntax and indentation
 Plug 'elixir-editors/vim-elixir'            " Elixir, EEx, HEEx syntax (Erlang and Gleam are built in)
+Plug 'zah/nim.vim'                          " Nim syntax and indentation (not built into Vim)
 Plug 'tpope/vim-fugitive'                   " Git inside Vim
 Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }   " fuzzy finder (downloads its own binary)
 Plug 'junegunn/fzf.vim'                     " fzf commands for Vim (:Files, :Rg, ...)
