@@ -51,3 +51,18 @@ alias dkpr='docker system prune --volumes'    # 🧹 containers, networks, image
 # 🖥️ Terminal UIs: because clicking is overrated
 alias lzd='lazydocker' # 🐋
 alias lzg='lazygit'    # 🌿
+
+# 🧽 .DS_Store sweeper: home folder only. `dsclean -n` previews
+dsclean() {
+  local dry=0
+  [[ $1 == -n ]] && { dry=1; shift }
+  local dir=${${1:-$HOME}:A} home=${HOME:A}
+  if [[ ! -d $dir || ( $dir != $home && $dir != $home/* ) ]]; then
+    print -u2 "dsclean: not a folder inside $home: $dir"
+    return 1
+  fi
+  local -a action=(-print)
+  (( dry )) || action+=(-exec rm -f {} +)
+  find "$dir" -xdev \( -path "$home/Library" -o -path "$home/.Trash" \) -prune \
+    -o -type f -name .DS_Store $action
+}
