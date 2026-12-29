@@ -5,10 +5,6 @@ ZSH_THEME="jovial" # 🎨 looking sharp
 # 🔌 Plugins. Keep zsh-syntax-highlighting LAST or it throws a tantrum 😤
 plugins=(
   zsh-history-enquirer
-
-
-
-
   git
   zoxide
   urltools
